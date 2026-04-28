@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>April Performance Report - Youssef Khaled | The Mayor</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;800;900&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind Custom Configuration for Brand Colors -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            dark: '#0f1014',     /* Deep Black */
+                            black: '#1a1b20',    /* Soft Black */
+                            apricot: '#ff9b71',  /* Apricot/Peach */
+                            apricotDark: '#e57a44',
+                            light: '#f8f9fa'     /* Off White */
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Cairo', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body { 
+            font-family: 'Cairo', sans-serif; 
+            background-color: #0f1014; /* Dark Background */
+            color: #f8f9fa; /* Light Text */
+            background-image: radial-gradient(#2a2b30 1px, transparent 1px);
+            background-size: 20px 20px;
+            transition: all 0.3s ease; 
+        }
+        
+        /* Layout & Components */
+        .chart-container { position: relative; width: 100%; max-width: 450px; margin-left: auto; margin-right: auto; height: 300px; max-height: 350px; }
+        @media (min-width: 768px) { .chart-container { height: 350px; } }
+        
+        .glass-panel { 
+            background: rgba(26, 27, 32, 0.95); /* Dark Glass */
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.05); 
+            box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.5); 
+            border-radius: 1.25rem; 
+            padding: 1.5rem; 
+            transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease; 
+        }
+        .glass-panel:hover { 
+            box-shadow: 0 20px 40px -15px rgba(255, 155, 113, 0.15); 
+            transform: translateY(-2px);
+            border-color: rgba(255, 155, 113, 0.3);
+        }
+        
+        /* Task Cards */
+        .task-card {
+            border-left: 4px solid transparent; /* LTR Default */
+            transition: all 0.3s ease;
+        }
+        html[dir="rtl"] .task-card { border-left: none; border-right: 4px solid transparent; }
+        
+        .task-card:hover {
+            background-color: #222329;
+            box-shadow: 0 4px 20px -5px rgba(0,0,0,0.5);
+            transform: scale(1.01);
+        }
+        
+        .task-completed { border-color: #ffffff; } /* White for completed */
+        .task-progress { border-color: #ff9b71; } /* Apricot for in-progress */
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #0f1014; }
+        ::-webkit-scrollbar-thumb { background: #2a2b30; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #ff9b71; }
+
+        /* Print Styles (Keep Light for printing) */
+        @media print {
+            body { background: #ffffff !important; color: #000 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+            .no-print { display: none !important; }
+            .glass-panel { background: #fff !important; box-shadow: none; border: 1px solid #cbd5e1; break-inside: avoid; margin-bottom: 1.5rem; transform: none !important; }
+            .task-card { display: block !important; opacity: 1 !important; transform: none !important; break-inside: avoid; border: 1px solid #e2e8f0; background: #f8f9fa !important; }
+            header { position: static; box-shadow: none; border-bottom: 2px solid #000; padding-bottom: 1rem; margin-bottom: 2rem; background: #fff !important; color: #000 !important; }
+            header h1, header p { color: #000 !important; }
+            main { margin-top: 0; padding-top: 0; }
+            .chart-container { max-height: 300px; }
+            .print-text-dark { color: #000 !important; }
+            .print-bg-light { background-color: #f8f9fa !important; }
+            .text-gray-400 { color: #64748b !important; }
+        }
+    </style>
+</head>
+<body class="antialiased pb-12">
+
+    <!-- Header Section -->
+    <header class="bg-brand-dark text-white border-b-4 border-brand-apricot sticky top-0 z-50 shadow-2xl">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex justify-between items-center">
+            <div class="flex items-center gap-5">
+                <div class="p-2">
+                    <!-- Removed the white background class as requested -->
+                    <img src="https://res.cloudinary.com/dojt3kryr/image/upload/q_auto/f_auto/v1776526483/TM_fxw6jl.png" alt="The Mayor Logo" class="h-10 w-auto object-contain">
+                </div>
+                <div>
+                    <h1 class="text-2xl font-black tracking-tight text-white">The Mayor</h1>
+                    <p class="text-sm text-brand-apricot font-bold print-text-dark" data-i18n="subtitle">Monthly Performance & Achievements Report</p>
+                </div>
+            </div>
+            
+            <!-- Controls -->
+            <div class="flex items-center gap-3 no-print">
+                <button onclick="toggleLang()" class="bg-brand-black hover:bg-white hover:text-brand-dark text-white px-4 py-2 rounded-md text-sm font-bold transition-colors border border-gray-800 shadow-sm" data-i18n="lang_btn">عربي</button>
+                <button onclick="window.print()" class="bg-brand-apricot hover:bg-brand-apricotDark text-brand-dark px-4 py-2 rounded-md text-sm font-black transition-colors flex items-center gap-2 shadow-sm">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path></svg>
+                    <span data-i18n="print_btn">Print</span>
+                </button>
+            </div>
+            
+            <div class="text-end hidden md:block">
+                <p class="text-xl font-black text-white print-text-dark" data-i18n="month_label">April 2026</p>
+                <p class="text-xs text-gray-400 mt-1 print-text-dark" data-i18n="author_label">Prepared by: Youssef Khaled</p>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-8 space-y-8">
+
+        <!-- Executive Summary -->
+        <section class="glass-panel relative overflow-hidden print-bg-light">
+            <div class="absolute top-0 right-0 w-2 h-full bg-brand-apricot rtl:left-0 rtl:right-auto"></div>
+            <div class="flex flex-col md:flex-row justify-between gap-6 items-center">
+                <div class="flex-1">
+                    <h2 class="text-2xl font-black text-white mb-3 print-text-dark flex items-center gap-2">
+                        <span class="text-brand-apricot">✦</span> <span data-i18n="summary_title">Executive Summary</span>
+                    </h2>
+                    <p class="text-gray-300 leading-relaxed text-sm md:text-base font-medium print-text-dark" data-i18n="summary_text">
+                        This section provides a comprehensive overview of the key tasks completed. The strategy focused on building a solid digital infrastructure, from developing websites and improving internal communication channels via Outlook, to establishing administrative control over the company's technical and digital assets.
+                    </p>
+                </div>
+                
+                <!-- Overall Progress -->
+                <div class="w-full md:w-1/3 bg-[#13141a] p-5 rounded-xl border border-gray-800 text-center print-bg-light">
+                    <p class="text-sm font-bold text-gray-400 mb-2 print-text-dark" data-i18n="progress_title">April Task Completion Rate</p>
+                    <div class="flex items-end justify-center gap-2 mb-3">
+                        <span class="text-4xl font-black text-white print-text-dark">85</span>
+                        <span class="text-xl font-bold text-brand-apricot">%</span>
+                    </div>
+                    <div class="w-full bg-gray-800 rounded-full h-2.5">
+                        <div class="bg-brand-apricot h-2.5 rounded-full" style="width: 85%"></div>
+                    </div>
+                    <p class="text-xs text-gray-500 mt-2 print-text-dark" data-i18n="progress_desc">5 out of 7 scheduled tasks completed</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- KPI Stats -->
+        <section>
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-5">
+                <div class="glass-panel text-center group border-b-4 border-b-transparent hover:border-b-brand-apricot print-bg-light">
+                    <div class="w-12 h-12 mx-auto bg-brand-black text-brand-apricot rounded-full flex items-center justify-center mb-3 group-hover:scale-110 transition-transform border border-gray-800">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9"></path></svg>
+                    </div>
+                    <h3 class="text-3xl font-black text-white print-text-dark">2</h3>
+                    <p class="text-sm font-bold text-gray-400 mt-1 print-text-dark" data-i18n="kpi_web">Interactive Web Projects</p>
+                </div>
+                <div class="glass-panel text-center group border-b-4 border-b-transparent hover:border-b-white print-bg-light">
+                    <div class="w-12 h-12 mx-auto bg-brand-apricot text-brand-dark rounded-full flex items-center justify-center mb-3 group-hover:scale-110 transition-transform">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>
+                    </div>
+                    <h3 class="text-3xl font-black text-white print-text-dark">4</h3>
+                    <p class="text-sm font-bold text-gray-400 mt-1 print-text-dark" data-i18n="kpi_email">Pro Emails</p>
+                </div>
+                <div class="glass-panel text-center group border-b-4 border-b-transparent hover:border-b-brand-apricot print-bg-light">
+                    <div class="w-12 h-12 mx-auto bg-brand-black text-brand-apricot rounded-full flex items-center justify-center mb-3 group-hover:scale-110 transition-transform border border-gray-800">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path></svg>
+                    </div>
+                    <h3 class="text-3xl font-black text-white print-text-dark">2</h3>
+                    <p class="text-sm font-bold text-gray-400 mt-1 print-text-dark" data-i18n="kpi_ads">Ad Accounts</p>
+                </div>
+                <div class="glass-panel text-center group border-b-4 border-b-transparent hover:border-b-white print-bg-light">
+                    <div class="w-12 h-12 mx-auto bg-brand-apricot text-brand-dark rounded-full flex items-center justify-center mb-3 group-hover:scale-110 transition-transform">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"></path></svg>
+                    </div>
+                    <h3 class="text-3xl font-black text-white print-text-dark">1</h3>
+                    <p class="text-sm font-bold text-gray-400 mt-1 print-text-dark" data-i18n="kpi_form">Handover Form</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Main Details Section -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+
+            <!-- Interactive Task Log -->
+            <section class="lg:col-span-2 glass-panel flex flex-col h-full print-bg-light">
+                <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6 gap-4 border-b border-gray-800 pb-4">
+                    <div>
+                        <h2 class="text-xl font-black text-white flex items-center gap-2 print-text-dark" data-i18n="tasks_title">
+                            Tasks & Achievements Detail
+                        </h2>
+                        <p class="text-sm text-gray-400 mt-1 no-print font-medium" data-i18n="tasks_desc">You can filter tasks to see work details and status.</p>
+                    </div>
+                    <div class="flex bg-brand-black border border-gray-800 p-1 rounded-lg no-print flex-wrap shadow-inner">
+                        <button class="filter-btn active bg-brand-apricot text-brand-dark px-4 py-2 rounded-md text-sm font-bold transition-all shadow" data-status="all" data-i18n="filter_all">All</button>
+                        <button class="filter-btn text-gray-400 px-4 py-2 rounded-md text-sm font-bold transition-all hover:bg-[#2a2b30] hover:text-white" data-status="completed" data-i18n="filter_completed">Completed</button>
+                        <button class="filter-btn text-gray-400 px-4 py-2 rounded-md text-sm font-bold transition-all hover:bg-[#2a2b30] hover:text-white" data-status="progress" data-i18n="filter_progress">In Progress</button>
+                    </div>
+                </div>
+
+                <div class="space-y-4 flex-grow" id="taskList">
+                    
+                    <!-- Task: DB & Emails -->
+                    <div class="task-card task-completed p-5 rounded-lg border border-gray-800 bg-[#13141a]" data-status="completed">
+                        <div class="flex justify-between items-start mb-2">
+                            <div class="flex items-center gap-3">
+                                <span class="bg-white text-brand-dark text-xs px-2 py-1 rounded font-bold shadow-sm" data-i18n="status_completed">Completed</span>
+                                <span class="text-xs font-bold text-gray-300 border border-gray-700 px-2 py-1 rounded bg-brand-black" data-i18n="cat_it">IT & Comms</span>
+                            </div>
+                            <span class="text-xs text-gray-500 font-bold" data-i18n="date_wk1">Week 1</span>
+                        </div>
+                        <h3 class="font-black text-white text-lg print-text-dark" data-i18n="task1_title">Database & Email Management</h3>
+                        <p class="text-sm text-gray-400 mt-2 font-medium print-text-dark" data-i18n="task1_desc">Regular follow-up on emails and database updates, establishing an organizational structure by creating dedicated Outlook groups for branches.</p>
+                    </div>
+
+                    <!-- Task: Portfolio -->
+                    <div class="task-card task-completed p-5 rounded-lg border border-gray-800 bg-[#13141a]" data-status="completed">
+                        <div class="flex justify-between items-start mb-2">
+                            <div class="flex items-center gap-3">
+                                <span class="bg-white text-brand-dark text-xs px-2 py-1 rounded font-bold shadow-sm" data-i18n="status_completed">Completed</span>
+                                <span class="text-xs font-bold text-brand-apricot border border-brand-apricot px-2 py-1 rounded bg-brand-black" data-i18n="cat_web">Web Dev</span>
+                            </div>
+                            <span class="text-xs text-gray-500 font-bold" data-i18n="date_wk2">Week 2</span>
+                        </div>
+                        <h3 class="font-black text-white text-lg print-text-dark" data-i18n="task_new_title">Medical Portfolio Programming</h3>
+                        <p class="text-sm text-gray-400 mt-2 font-medium print-text-dark" data-i18n="task_new_desc">Designed and programmed a professional portfolio template tailored for clinics, serving as a strong ready-to-present sales tool.</p>
+                    </div>
+
+                    <!-- Task: Infra -->
+                    <div class="task-card task-completed p-5 rounded-lg border border-gray-800 bg-[#13141a]" data-status="completed">
+                        <div class="flex justify-between items-start mb-2">
+                            <div class="flex items-center gap-3">
+                                <span class="bg-white text-brand-dark text-xs px-2 py-1 rounded font-bold shadow-sm" data-i18n="status_completed">Completed</span>
+                                <span class="text-xs font-bold text-gray-300 border border-gray-700 px-2 py-1 rounded bg-brand-black" data-i18n="cat_it">IT & Comms</span>
+                            </div>
+                            <span class="text-xs text-gray-500 font-bold" data-i18n="date_wk2">Week 2</span>
+                        </div>
+                        <h3 class="font-black text-white text-lg print-text-dark" data-i18n="task2_title">Communication Infrastructure Expansion</h3>
+                        <p class="text-sm text-gray-400 mt-2 font-medium print-text-dark" data-i18n="task2_desc">Contracting and purchasing 4 new professional email accounts for the growing team to ensure business continuity.</p>
+                    </div>
+
+                    <!-- Task: Handover Form -->
+                    <div class="task-card task-completed p-5 rounded-lg border border-gray-800 bg-[#13141a]" data-status="completed">
+                        <div class="flex justify-between items-start mb-2">
+                            <div class="flex items-center gap-3">
+                                <span class="bg-white text-brand-dark text-xs px-2 py-1 rounded font-bold shadow-sm" data-i18n="status_completed">Completed</span>
+                                <span class="text-xs font-bold text-gray-300 border border-gray-700 px-2 py-1 rounded bg-brand-black" data-i18n="cat_assets">Assets Management</span>
+                            </div>
+                            <span class="text-xs text-gray-500 font-bold" data-i18n="date_wk3">Week 3</span>
+                        </div>
+                        <h3 class="font-black text-white text-lg print-text-dark" data-i18n="task3_title">Handover Form Design</h3>
+                        <p class="text-sm text-gray-400 mt-2 font-medium print-text-dark" data-i18n="task3_desc">Designing and activating an accurate electronic form for device handover to enhance governance and document asset movement.</p>
+                    </div>
+
+                    <!-- Task: Assets -->
+                    <div class="task-card task-completed p-5 rounded-lg border border-gray-800 bg-[#13141a]" data-status="completed">
+                        <div class="flex justify-between items-start mb-2">
+                            <div class="flex items-center gap-3">
+                                <span class="bg-white text-brand-dark text-xs px-2 py-1 rounded font-bold shadow-sm" data-i18n="status_completed">Completed</span>
+                                <span class="text-xs font-bold text-gray-300 border border-gray-700 px-2 py-1 rounded bg-brand-black" data-i18n="cat_assets">Assets Management</span>
+                            </div>
+                            <span class="text-xs text-gray-500 font-bold" data-i18n="date_wk3">Week 3</span>
+                        </div>
+                        <h3 class="font-black text-white text-lg print-text-dark" data-i18n="task4_title">Digital Assets Receipt & Security</h3>
+                        <p class="text-sm text-gray-400 mt-2 font-medium print-text-dark" data-i18n="task4_desc">Completed receipt of digital assets from the Media Buyer, securing accounts: <code class="font-sans text-brand-apricot bg-brand-black px-1 rounded border border-gray-700" dir="ltr">the maestro Marketing Agency</code> & <code class="font-sans text-brand-apricot bg-brand-black px-1 rounded border border-gray-700" dir="ltr">Mamdouh rabee</code>.</p>
+                    </div>
+
+                    <!-- Task: Main Website (Progress) -->
+                    <div class="task-card task-progress p-5 rounded-lg border border-[#3b2a22] bg-[#1a120e]" data-status="progress">
+                        <div class="flex justify-between items-start mb-2">
+                            <div class="flex items-center gap-3">
+                                <span class="bg-brand-apricot text-brand-dark text-xs px-2 py-1 rounded font-bold shadow-sm" data-i18n="status_progress">In Progress</span>
+                                <span class="text-xs font-bold text-brand-apricot border border-brand-apricot px-2 py-1 rounded bg-brand-black" data-i18n="cat_web">Web Dev</span>
+                            </div>
+                            <span class="text-xs text-brand-apricot font-bold" data-i18n="date_ongoing">Ongoing</span>
+                        </div>
+                        <h3 class="font-black text-white text-lg print-text-dark" data-i18n="task5_title">The Mayor Official Website</h3>
+                        <p class="text-sm text-gray-400 mt-2 font-medium print-text-dark" data-i18n="task5_desc">Core structure built. Awaiting coordination meeting with Management, Content, and Editors to insert data and launch updates.</p>
+                    </div>
+
+                    <!-- Task: Ads Review (Progress) -->
+                    <div class="task-card task-progress p-5 rounded-lg border border-[#3b2a22] bg-[#1a120e]" data-status="progress">
+                        <div class="flex justify-between items-start mb-2">
+                            <div class="flex items-center gap-3">
+                                <span class="bg-brand-apricot text-brand-dark text-xs px-2 py-1 rounded font-bold shadow-sm" data-i18n="status_progress">In Progress</span>
+                                <span class="text-xs font-bold text-gray-300 border border-gray-700 px-2 py-1 rounded bg-brand-black" data-i18n="cat_assets">Assets Management</span>
+                            </div>
+                            <span class="text-xs text-brand-apricot font-bold" data-i18n="date_ongoing">Ongoing</span>
+                        </div>
+                        <h3 class="font-black text-white text-lg print-text-dark" data-i18n="task6_title">Ad Accounts Review</h3>
+                        <p class="text-sm text-gray-400 mt-2 font-medium print-text-dark" data-i18n="task6_desc">Currently inspecting received accounts thoroughly and reviewing the advertising dashboard to ensure efficient campaigns.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Chart Section -->
+            <section class="glass-panel flex flex-col h-full print-bg-light">
+                <div class="border-b border-gray-800 pb-4 mb-4">
+                    <h2 class="text-xl font-black text-white print-text-dark" data-i18n="chart_title">
+                        Effort Distribution Analysis
+                    </h2>
+                    <p class="text-sm text-gray-400 mt-1 font-medium print-text-dark" data-i18n="chart_desc">Distribution of task volume and operational focus across company departments.</p>
+                </div>
+                <div class="chart-container flex-grow flex items-center justify-center">
+                    <canvas id="distributionChart"></canvas>
+                </div>
+            </section>
+
+        </div>
+
+        <!-- Web Assets & Live Demos -->
+        <section class="glass-panel print-bg-light">
+            <div class="border-b border-gray-800 pb-4 mb-6">
+                <h2 class="text-2xl font-black text-white flex items-center gap-2 print-text-dark" data-i18n="assets_title">
+                    <span class="text-brand-apricot">✦</span> Web Assets (Live Demos)
+                </h2>
+                <p class="text-sm text-gray-400 mt-2 font-medium print-text-dark max-w-3xl" data-i18n="assets_desc">
+                    This section displays live links to software projects. Designs act as sales tools reflecting brand identity. Interact directly using the buttons.
+                </p>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- Mayor Website -->
+                <div class="relative group rounded-2xl p-8 border border-gray-800 bg-[#13141a] hover:border-gray-500 transition-all duration-300 overflow-hidden shadow-sm hover:shadow-xl flex flex-col justify-between print-bg-light">
+                    <div class="absolute top-0 right-0 w-24 h-24 bg-gray-800 rounded-bl-full -mr-12 -mt-12 transition-transform group-hover:scale-110 rtl:left-0 rtl:right-auto rtl:rounded-br-full rtl:rounded-bl-none rtl:-ml-12 rtl:mr-0"></div>
+                    <div class="relative z-10">
+                        <div class="flex justify-between items-start mb-4">
+                            <h3 class="text-xl font-black text-white print-text-dark" data-i18n="asset1_title">Official Website - The Mayor</h3>
+                        </div>
+                        <p class="text-sm text-gray-400 mb-8 font-medium print-text-dark leading-relaxed" data-i18n="asset1_desc">
+                            Full programmatic structure and initial design completed. Fully responsive and ready for final content insertion.
+                        </p>
+                    </div>
+                    <a href="https://the-mayor-marketing.vercel.app/" target="_blank" class="no-print relative z-10 flex items-center justify-center gap-2 w-full bg-white hover:bg-gray-200 text-brand-dark font-bold py-3 px-4 rounded-xl transition-colors" data-i18n="asset1_btn">
+                        <span>Visit Site</span>
+                        <svg class="w-4 h-4 rtl:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
+                    </a>
+                </div>
+
+                <!-- Portfolio Website -->
+                <div class="relative group rounded-2xl p-8 border border-gray-800 bg-[#13141a] hover:border-brand-apricot transition-all duration-300 overflow-hidden shadow-sm hover:shadow-xl flex flex-col justify-between print-bg-light">
+                    <div class="absolute top-0 right-0 w-24 h-24 bg-brand-apricot rounded-bl-full -mr-12 -mt-12 transition-transform group-hover:scale-110 rtl:left-0 rtl:right-auto rtl:rounded-br-full rtl:rounded-bl-none rtl:-ml-12 rtl:mr-0"></div>
+                    <div class="relative z-10">
+                        <div class="flex justify-between items-start mb-4">
+                            <h3 class="text-xl font-black text-white print-text-dark" data-i18n="asset2_title">Medical Template (Portfolio)</h3>
+                        </div>
+                        <p class="text-sm text-gray-400 mb-8 font-medium print-text-dark leading-relaxed" data-i18n="asset2_desc">
+                            A professional portfolio template specifically designed for clinics and the medical sector, equipped with interactive sections.
+                        </p>
+                    </div>
+                    <a href="https://dr-101.vercel.app/" target="_blank" class="no-print relative z-10 flex items-center justify-center gap-2 w-full bg-brand-apricot hover:bg-brand-apricotDark text-brand-dark font-black py-3 px-4 rounded-xl transition-colors" data-i18n="asset2_btn">
+                        <span>View Template</span>
+                        <svg class="w-4 h-4 rtl:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
+                    </a>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+        // --- Translations Dictionary ---
+        const i18n = {
+            ar: {
+                subtitle: "تقرير الأداء الشهري والإنجازات",
+                month_label: "أبريل 2026",
+                author_label: "إعداد: يوسف خالد",
+                summary_title: "الملخص التنفيذي",
+                summary_text: "يقدم هذا القسم نظرة عامة وشاملة لأبرز المهام التي تم إنجازها. تركزت الاستراتيجية على بناء بنية تحتية رقمية صلبة، بدءاً من تطوير المواقع الإلكترونية، مروراً بتحسين قنوات الاتصال الداخلي عبر Outlook، وصولاً إلى إحكام الرقابة الإدارية على الأصول التقنية والرقمية للشركة.",
+                progress_title: "معدل إنجاز المهام لشهر أبريل",
+                progress_desc: "تم إنجاز 5 مهام من أصل 7 مجدولة",
+                kpi_web: "مشاريع ويب تفاعلية",
+                kpi_email: "إيميلات احترافية",
+                kpi_ads: "حسابات إعلانية",
+                kpi_form: "هاند اوفر فورم (Form)",
+                tasks_title: "تفصيل المهام والإنجازات",
+                tasks_desc: "يمكنك فلترة المهام لمعرفة تفاصيل العمل وحالته.",
+                filter_all: "الكل",
+                filter_completed: "مكتمل",
+                filter_progress: "قيد العمل",
+                status_completed: "مكتمل",
+                status_progress: "قيد العمل",
+                cat_it: "IT & Comms",
+                cat_assets: "إدارة الأصول",
+                cat_web: "تطوير الويب",
+                date_wk1: "الأسبوع الأول",
+                date_wk2: "الأسبوع الثاني",
+                date_wk3: "الأسبوع الثالث",
+                date_ongoing: "مستمر",
+                task1_title: "تحديث قواعد البيانات وإدارة البريد",
+                task1_desc: "المتابعة الدورية للبريد الإلكتروني وتحديث قواعد البيانات، مع بناء هيكل تنظيمي عبر إنشاء \"مجموعات عمل\" (Groups) مخصصة لفروع الشركة على Outlook لربط الأقسام.",
+                task2_title: "توسيع البنية التحتية للاتصالات",
+                task2_desc: "إتمام التعاقد وشراء 4 حسابات بريد إلكتروني احترافية جديدة لتلبية احتياجات فريق العمل المتنامي وضمان استمرارية العمل باحترافية.",
+                task_new_title: "برمجة نموذج موقع طبي (Portfolio)",
+                task_new_desc: "تصميم وبرمجة نموذج موقع تعريفي تفاعلي ومخصص لأصحاب العيادات والقطاع الطبي، ليعمل كأداة بيعية قوية جاهزة للعرض على العملاء المستهدفين.",
+                task3_title: "هاند اوفر فورم (Handover Form)",
+                task3_desc: "تصميم وتفعيل نموذج إلكتروني دقيق مخصص لتسليم وتسلم العهد التقنية، مما يعزز الحوكمة ويوثق حركة الممتلكات بين الموظفين.",
+                task4_title: "استلام وتأمين العهد الرقمية",
+                task4_desc: "إتمام عملية استلام العهدة الرقمية من مسؤول الإعلانات (Media Buyer)، وتأمين الحسابات: <code class='font-sans text-brand-apricot bg-brand-black border border-gray-700 px-1 rounded' dir='ltr'>the maestro Marketing Agency</code> و <code class='font-sans text-brand-apricot bg-brand-black border border-gray-700 px-1 rounded' dir='ltr'>Mamdouh rabee</code>.",
+                task5_title: "الموقع الرسمي لشركة The Mayor",
+                task5_desc: "تم بناء الهيكل البرمجي الأساسي. في انتظار عقد اجتماع تنسيقي مع الإدارة وقسمي المحتوى (Content) والتحرير (Editors) لإدراج البيانات وإطلاق التحديثات.",
+                task6_title: "مراجعة حسابات الإعلانات",
+                task6_desc: "جاري العمل حالياً على فحص الحسابات المستلمة بدقة ومراجعة لوحة التحكم (Dashboard) لضمان سير الحملات بأعلى كفاءة.",
+                chart_title: "تحليل وتوزيع المجهود",
+                chart_desc: "توزيع حجم المهام والتركيز التشغيلي على أقسام الشركة المختلفة خلال الشهر.",
+                assets_title: "أصول الويب (Live Demos)",
+                assets_desc: "يعرض هذا القسم الروابط الحية للمشاريع البرمجية. التصميمات مبنية لتكون أدوات بيعية وتمثيلية تعكس هوية الشركة للعملاء. يمكنك التفاعل معها مباشرة من خلال الأزرار أدناه.",
+                asset1_title: "الموقع الرسمي - The Mayor",
+                asset1_desc: "تم الانتهاء من الهيكل البرمجي المتكامل (Structure) والتصميم الأولي. الموقع يدعم التجاوب مع كافة الشاشات وجاهز لإدراج المحتوى النهائي.",
+                asset1_btn: "<span>زيارة الموقع</span> <svg class='w-4 h-4 rtl:rotate-180' fill='none' stroke='currentColor' viewBox='0 0 24 24'><path stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M14 5l7 7m0 0l-7 7m7-7H3'></path></svg>",
+                asset2_title: "النموذج الطبي (Portfolio)",
+                asset2_desc: "نموذج موقع تعريفي احترافي (Template) مصمم خصيصاً لأصحاب العيادات والقطاع الطبي، مزود بأقسام تفاعلية لحجز المواعيد وعرض الخدمات.",
+                asset2_btn: "<span>استعراض النموذج</span> <svg class='w-4 h-4 rtl:rotate-180' fill='none' stroke='currentColor' viewBox='0 0 24 24'><path stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M14 5l7 7m0 0l-7 7m7-7H3'></path></svg>",
+                print_btn: "طباعة",
+                lang_btn: "English"
+            },
+            en: {
+                subtitle: "Monthly Performance & Achievements Report",
+                month_label: "April 2026",
+                author_label: "Prepared by: Youssef Khaled",
+                summary_title: "Executive Summary",
+                summary_text: "This section provides a comprehensive overview of the key tasks completed. The strategy focused on building a solid digital infrastructure, from developing websites and improving internal communication channels via Outlook, to establishing administrative control over the company's technical and digital assets.",
+                progress_title: "April Task Completion Rate",
+                progress_desc: "5 out of 7 scheduled tasks completed",
+                kpi_web: "Interactive Web Projects",
+                kpi_email: "Pro Emails",
+                kpi_ads: "Ad Accounts",
+                kpi_form: "Handover Form",
+                tasks_title: "Tasks & Achievements Detail",
+                tasks_desc: "You can filter tasks to see work details and status.",
+                filter_all: "All",
+                filter_completed: "Completed",
+                filter_progress: "In Progress",
+                status_completed: "Completed",
+                status_progress: "In Progress",
+                cat_it: "IT & Comms",
+                cat_assets: "Assets Management",
+                cat_web: "Web Dev",
+                date_wk1: "Week 1",
+                date_wk2: "Week 2",
+                date_wk3: "Week 3",
+                date_ongoing: "Ongoing",
+                task1_title: "Database & Email Management",
+                task1_desc: "Regular follow-up on emails and database updates, establishing an organizational structure by creating dedicated Outlook groups for branches.",
+                task2_title: "Communication Infrastructure Expansion",
+                task2_desc: "Contracting and purchasing 4 new professional email accounts for the growing team to ensure business continuity.",
+                task_new_title: "Medical Portfolio Programming",
+                task_new_desc: "Designed and programmed a professional portfolio template tailored for clinics, serving as a strong ready-to-present sales tool.",
+                task3_title: "Handover Form Design",
+                task3_desc: "Designing and activating an accurate electronic form for device handover to enhance governance and document asset movement.",
+                task4_title: "Digital Assets Receipt & Security",
+                task4_desc: "Completed receipt of digital assets from the Media Buyer, securing accounts: <code class='font-sans text-brand-apricot bg-brand-black border border-gray-700 px-1 rounded' dir='ltr'>the maestro Marketing Agency</code> & <code class='font-sans text-brand-apricot bg-brand-black border border-gray-700 px-1 rounded' dir='ltr'>Mamdouh rabee</code>.",
+                task5_title: "The Mayor Official Website",
+                task5_desc: "Core structure built. Awaiting coordination meeting with Management, Content, and Editors to insert data and launch updates.",
+                task6_title: "Ad Accounts Review",
+                task6_desc: "Currently inspecting received accounts thoroughly and reviewing the advertising dashboard to ensure efficient campaigns.",
+                chart_title: "Effort Distribution Analysis",
+                chart_desc: "Distribution of task volume and operational focus across company departments.",
+                assets_title: "Web Assets (Live Demos)",
+                assets_desc: "This section displays live links to software projects. Designs act as sales tools reflecting brand identity. Interact directly using the buttons.",
+                asset1_title: "Official Website - The Mayor",
+                asset1_desc: "Full programmatic structure and initial design completed. Fully responsive and ready for final content insertion.",
+                asset1_btn: "<span>Visit Site</span> <svg class='w-4 h-4 rtl:rotate-180' fill='none' stroke='currentColor' viewBox='0 0 24 24'><path stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M14 5l7 7m0 0l-7 7m7-7H3'></path></svg>",
+                asset2_title: "Medical Template (Portfolio)",
+                asset2_desc: "A professional portfolio template specifically designed for clinics and the medical sector, equipped with interactive sections.",
+                asset2_btn: "<span>View Template</span> <svg class='w-4 h-4 rtl:rotate-180' fill='none' stroke='currentColor' viewBox='0 0 24 24'><path stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M14 5l7 7m0 0l-7 7m7-7H3'></path></svg>",
+                print_btn: "Print",
+                lang_btn: "عربي"
+            }
+        };
+
+        let currentLang = 'en'; // Changed default to English
+        let myChart;
+
+        // --- Language Toggle Logic ---
+        window.toggleLang = function() {
+            currentLang = currentLang === 'en' ? 'ar' : 'en';
+            document.documentElement.lang = currentLang;
+            document.documentElement.dir = currentLang === 'ar' ? 'rtl' : 'ltr';
+
+            // Update texts
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const key = el.getAttribute('data-i18n');
+                if (i18n[currentLang][key]) {
+                    el.innerHTML = i18n[currentLang][key];
+                }
+            });
+
+            // Update Chart labels
+            if(myChart) {
+                myChart.data.labels = currentLang === 'ar' ? 
+                    ['تطوير الويب', 'تكنولوجيا المعلومات', 'إدارة الأصول'] : 
+                    ['Web Development', 'IT & Comms', 'Assets Management'];
+                myChart.update();
+            }
+        };
+
+        // --- Initialization ---
+        document.addEventListener('DOMContentLoaded', () => {
+            // Task Filtering Logic with smooth transitions
+            const btns = document.querySelectorAll('.filter-btn');
+            const items = document.querySelectorAll('.task-card');
+
+            btns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    btns.forEach(b => {
+                        b.classList.remove('bg-brand-apricot', 'text-brand-dark', 'active', 'shadow');
+                        b.classList.add('text-gray-400', 'hover:bg-[#2a2b30]', 'hover:text-white');
+                    });
+                    
+                    btn.classList.add('bg-brand-apricot', 'text-brand-dark', 'active', 'shadow');
+                    btn.classList.remove('text-gray-400', 'hover:bg-[#2a2b30]', 'hover:text-white');
+
+                    const status = btn.getAttribute('data-status');
+
+                    items.forEach(item => {
+                        if (status === 'all' || item.getAttribute('data-status') === status) {
+                            item.style.display = 'block';
+                            setTimeout(() => {
+                                item.style.opacity = '1';
+                                item.style.transform = 'translateY(0) scale(1)';
+                            }, 50);
+                        } else {
+                            item.style.opacity = '0';
+                            item.style.transform = 'translateY(10px) scale(0.98)';
+                            setTimeout(() => {
+                                item.style.display = 'none';
+                            }, 300);
+                        }
+                    });
+                });
+            });
+
+            // Set Chart Defaults for Dark Mode
+            Chart.defaults.color = '#9ca3af';
+
+            // Chart Initialization (Brand Colors)
+            const ctx = document.getElementById('distributionChart').getContext('2d');
+            myChart = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Web Development', 'IT & Comms', 'Assets Management'], // Default to English
+                    datasets: [{
+                        data: [45, 30, 25],
+                        backgroundColor: [
+                            '#ff9b71', // Apricot
+                            '#ffffff', // White
+                            '#334155'  // Neutral Dark Gray
+                        ],
+                        borderWidth: 2,
+                        borderColor: '#0f1014',
+                        hoverOffset: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: '70%',
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                font: {
+                                    family: "'Cairo', sans-serif",
+                                    size: 13,
+                                    weight: 'bold'
+                                },
+                                padding: 25,
+                                usePointStyle: true,
+                            }
+                        },
+                        tooltip: {
+                            titleFont: { family: "'Cairo', sans-serif" },
+                            bodyFont: { family: "'Cairo', sans-serif" },
+                            backgroundColor: 'rgba(255, 255, 255, 0.95)',
+                            titleColor: '#0f1014',
+                            bodyColor: '#0f1014',
+                            padding: 12,
+                            cornerRadius: 8,
+                            borderColor: 'rgba(0,0,0,0.1)',
+                            borderWidth: 1
+                        }
+                    }
+                }
+            });
+            
+            // Print handler
+            window.onbeforeprint = function() {
+                items.forEach(item => {
+                    item.style.display = 'block';
+                    item.style.opacity = '1';
+                    item.style.transform = 'none';
+                });
+                document.querySelector('[data-status="all"]').click();
+            };
+        });
+    </script>
+</body>
+</html>
